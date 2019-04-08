@@ -10,9 +10,10 @@
 #include "Graphics.h"
 #include "Level1.h"
 #include "Player.h"
+#include <time.h>
 
 const float PI = 3.1415927;			// pi value as the constant.
-
+const int shipArea = 50 ;
 /*
 *  FUNCTION      : constructor
 *  DESCRIPTION   : this method will get intilize all the data members of the class.
@@ -66,6 +67,23 @@ void Level1::Unload()
 */
 void Level1::Update(Player *p)
 {
+	if (CollisionDetation() && startGame)
+	{
+		s1->xPos = s2->xPos = 0.0f;
+		s1->yPos = s2->yPos = gfx->GetRenderTarget()->GetSize().height / 2;
+		enemy->xPos = gfx->GetRenderTarget()->GetSize().width - 102;
+		enemy->yPos = gfx->GetRenderTarget()->GetSize().height / 2;
+		startGame = false;
+		p->xPos = 0;
+		p->yPos = 0;
+		s1->rotate = 0;
+		s2->rotate = 0;
+		enemy->rotate = 0;
+	}
+
+
+
+
 
 	if (!startGame)
 	{
@@ -143,17 +161,13 @@ void Level1::Render()
 	
 	gfx->ClearScreen(0.0f, 0.0f, 0.5f);
 	background->Draw(0, 0, false, false);
-	s1->Draw(s1->xPos, s1->yPos, true , false , s1->rotate);		// drawing the player shipbase
+	s1->Draw(s1->xPos, s1->yPos, true, false, s1->rotate);		// drawing the player shipbase
 	s2->Draw(s2->xPos, s2->yPos, true , false , s2->rotate);		// drawing player ship details
 	enemy->Draw(enemy->xPos, enemy->yPos, true, true , enemy->rotate);		// drawing enamy ship
 	
-	for (auto i = planets.begin(); i != planets.end(); i++)
-	{
-		screenSprite s = *i;
-		s.ss->Draw(s.x, s.y,true);
-		s.ss->xPos = s.x;
-		s.ss->yPos = s.y;
-	}
+	p1->Draw(p1->xPos, p1->yPos, true);
+	p2->Draw(p2->xPos, p2->yPos, true);
+	p3->Draw(p3->xPos, p3->yPos, true);
 	
 }
 
@@ -170,7 +184,36 @@ void Level1::planetRandom()
 {
 	ID2D1RenderTarget *rt = gfx->GetRenderTarget();
 	D2D1_SIZE_F SixeOfWindow = rt->GetSize();
-	planets.clear();
+	
+	srand(time(0));
+	for (int i = 0; i < 3; i++)
+	{
+		int x = 0;
+		int y = 0;
+		x = (SixeOfWindow.width / 9) *(rand() % 9) + 1;;
+		y = (SixeOfWindow.height / 9) * (rand() % 9) + 1;
+		switch (i)
+		{
+		case 0:
+			p1->xPos = x;
+			p1->yPos = y;
+			break;
+		case 1:
+
+			p2->xPos = x;
+			p2->yPos = y;
+			break;
+		case 2:
+			p3->xPos = x;
+			p3->yPos = y;
+			break;
+
+		}
+	}
+	
+	
+	
+	/*planets.clear();
 	for (int i = 0; i < 10; i++)
 	{
 		for (int j = 0; j < 10; j++)
@@ -185,18 +228,49 @@ void Level1::planetRandom()
 				{
 				case 0:
 					s.ss = p1;
+					p1->xPos = (float)s.x;
+					p1->yPos = (float)s.y;
 					break;
 				case 1:
 					s.ss = p2;
+					p2->xPos = (float)s.x;
+					p2->yPos = (float)s.y;
 					break;
 				case 2:
 					s.ss = p3;
+					p3->xPos = (float)s.x;
+					p3->yPos = (float)s.y;
 					break;
 				}
 				planets.push_back(s);
 			}
 		}
-	}
+	}*/
 }
 
 
+bool Level1::CollisionDetation()
+{
+	// checking the platente 1 has a collision or not
+	if (   (((p1->xPos - shipArea) < s1->xPos) && ((p1->xPos + shipArea) > s1->xPos))   && (((p1->yPos - shipArea) < s1->yPos) && ((p1->yPos + shipArea) > s1->yPos))         )
+	{
+		return true;
+	}
+
+	
+	// checking the platente 2 has a collision or not
+	if ( (((p2->xPos - shipArea) < s1->xPos) && ((p2->xPos + shipArea) > s1->xPos)) && (((p2->yPos - shipArea) < s1->yPos) && ((p2->yPos + shipArea) > s1->yPos)))
+	{
+		return true;
+	}
+
+	
+	// checking the platente 3 has a collision or not
+	if ((((p3->xPos - shipArea) < s1->xPos) && ((p3->xPos + shipArea) > s1->xPos)) && (((p3->yPos - shipArea) < s1->yPos) && ((p1->yPos + shipArea) > s1->yPos)))
+	{
+		return true;
+	}
+
+
+	return false;
+}
