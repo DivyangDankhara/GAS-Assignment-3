@@ -1,0 +1,202 @@
+/*
+*  FILE          : level1.cpp
+*  PROJECT       : GAS assignment 2
+*  PROGRAMMER    : Divyangbhai Dankhara
+*  FIRST VERSION : 2019-02-21
+*  DESCRIPTION   : this file contains all the method body of the level1 class and we got this code from the GAS class as a exmple and starting position for this assignment.
+*
+*/
+#include "GameController.h"
+#include "Graphics.h"
+#include "Level1.h"
+#include "Player.h"
+
+const float PI = 3.1415927;			// pi value as the constant.
+
+/*
+*  FUNCTION      : constructor
+*  DESCRIPTION   : this method will get intilize all the data members of the class.
+*  PARAMETERS    : none
+*  RETURNS       : none
+*/
+void Level1::Load() 
+{
+	Speed = 2.0f;
+	background = new SpriteSheet(L"SectorBackground.bmp", gfx, 0, 0); //This is where we can specify our file system object!
+	p1 = new SpriteSheet(L"Planet1.bmp", gfx);
+	p2 = new SpriteSheet(L"Planet2.bmp", gfx);
+	p3 = new SpriteSheet(L"Planet3.bmp", gfx);
+	s1 = new SpriteSheet(L"ShipBase.bmp", gfx);
+	s2 = new SpriteSheet(L"ShipDetail.bmp", gfx);
+	enemy = new SpriteSheet(L"EnemyShip.bmp", gfx);
+	s1->xPos = s2->xPos = 0.0f;
+	s1->yPos = s2->yPos = gfx->GetRenderTarget()->GetSize().height / 2;
+	enemy->xPos = gfx->GetRenderTarget()->GetSize().width - 102;
+	enemy->yPos = gfx->GetRenderTarget()->GetSize().height / 2;
+	startGame = false;
+	planetRandom();
+}
+
+
+
+/*
+*  FUNCTION      : Unload
+*  DESCRIPTION   :this methode will unload all the imagies from the screen
+*  PARAMETERS    : none
+*  RETURNS       : none
+*/
+void Level1::Unload()
+{
+	delete enemy;
+	delete p1;
+	delete p2;
+	delete p3;
+	delete s1;
+	delete s2;
+	delete background;
+}
+
+
+
+/*
+*  FUNCTION      : Update
+*  DESCRIPTION   :this methode will unload all the imagies from the screen
+*  PARAMETERS    : player *p : here update function will get the player object where destination data is stored.
+*  RETURNS       : none
+*/
+void Level1::Update(Player *p)
+{
+
+	if (!startGame)
+	{
+		if (p->xPos != 0 && p->yPos != 0) startGame = true;
+	}
+	MoveShip(p->xPos, p->yPos, s1);
+	MoveShip(p->xPos, p->yPos, s2);
+	MoveShip(s1->xPos, s1->yPos, enemy , true); // here we pass true because this is the enamy ship
+}
+
+
+
+
+/*
+*  FUNCTION      : Update
+*  DESCRIPTION   : this methode will unload all the imagies from the screen
+*  PARAMETERS    : int destiX: destinations x position
+*					int destiY: destination y position
+*					SpriteSheet *ship: ship class.
+*					bool enamyship: indentify the this ship is enamy or not
+* RETURNS       : none
+*/
+void Level1::MoveShip(int destiX,int destiY, SpriteSheet *ship , bool enemyship)
+{	
+	if (startGame)
+	{
+		float x = ship->xPos;
+		float y = ship->yPos;
+		bool rotate = false;
+		// here we set the new position where we draw next time so we can see that image is moving smoothly
+		if (destiX - ship->xPos < Speed && destiX - ship->xPos > 0) { ship->xPos = destiX; }
+		else if (ship->xPos > destiX) { ship->xPos -= Speed; rotate = true; }
+		else if (ship->xPos < destiX) { ship->xPos += Speed; rotate = true; }
+
+		//
+		if (destiY - ship->yPos < Speed && destiY - ship->yPos > 0) { ship->yPos = destiY; }
+		else if (ship->yPos > destiY) { ship->yPos -= Speed; rotate = true;		}
+		else if (ship->yPos < destiY) { ship->yPos += Speed; rotate = true;		}
+
+
+		// here we find the angle from ship to destination so we can rotate the image of ship towards destination point.
+		if (rotate)
+		{
+			if (enemyship)
+			{
+				// here we compare the old ships coodinates and new and determine rootation.
+				float angle = atan2(destiY - y, destiX - x);
+				ship->rotate = (angle * 180 / PI);
+
+			}
+			else
+			{
+				float angle = atan2(destiY - y, destiX - x);
+				ship->rotate = (angle * 180 / PI);
+			}
+		} // END rotate*/
+
+	} // end move ship
+
+}
+
+
+
+
+/*
+*  FUNCTION      : Render
+*  DESCRIPTION   : this methode will rander all the images to the screen
+*  PARAMETERS    : none
+* RETURNS       : none
+*/
+void Level1::Render()
+{
+	ID2D1RenderTarget *rt = gfx->GetRenderTarget();
+	D2D1_SIZE_F windowSize = rt->GetSize();
+	
+	gfx->ClearScreen(0.0f, 0.0f, 0.5f);
+	background->Draw(0, 0, false, false);
+	s1->Draw(s1->xPos, s1->yPos, true , false , s1->rotate);		// drawing the player shipbase
+	s2->Draw(s2->xPos, s2->yPos, true , false , s2->rotate);		// drawing player ship details
+	enemy->Draw(enemy->xPos, enemy->yPos, true, true , enemy->rotate);		// drawing enamy ship
+	
+	for (auto i = planets.begin(); i != planets.end(); i++)
+	{
+		screenSprite s = *i;
+		s.ss->Draw(s.x, s.y,true);
+		s.ss->xPos = s.x;
+		s.ss->yPos = s.y;
+	}
+	
+}
+
+
+
+
+/*
+*  FUNCTION      : repopSector
+*  DESCRIPTION   : this methode will rander all the images to the screen
+*  PARAMETERS    : none
+* RETURNS       : none
+*/
+void Level1::planetRandom()
+{
+	ID2D1RenderTarget *rt = gfx->GetRenderTarget();
+	D2D1_SIZE_F SixeOfWindow = rt->GetSize();
+	planets.clear();
+	for (int i = 0; i < 10; i++)
+	{
+		for (int j = 0; j < 10; j++)
+		{
+			if (rand() % 20 == 0)
+			{
+				int selPlanet = rand() % 3;
+				screenSprite s;
+				s.x = (SixeOfWindow.width / 9) * i;
+				s.y = (SixeOfWindow.height / 9) * j;
+				switch (selPlanet)
+				{
+				case 0:
+					s.ss = p1;
+					break;
+				case 1:
+					s.ss = p2;
+					break;
+				case 2:
+					s.ss = p3;
+					break;
+				}
+				planets.push_back(s);
+			}
+		}
+	}
+}
+
+
