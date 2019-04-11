@@ -86,6 +86,7 @@ int WINAPI wWinMain(
 	MSG message;
 	message.message = WM_NULL; //Do not have this set to WM_QUIT, which has a specific context
 	Player p;
+	PlaySound(TEXT("game.wav"), NULL, SND_FILENAME | SND_ASYNC);
 	while (message.message != WM_QUIT)
 	{
 

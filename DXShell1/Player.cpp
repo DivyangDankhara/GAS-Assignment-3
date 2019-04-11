@@ -10,21 +10,6 @@
 
 
 /*
-*  FUNCTION      : myFirstFunction
-*
-*  DESCRIPTION   : This function calculates tax on a retail purchase in Ontario.
-*
-*  PARAMETERS    : double purchaseAmount : untaxed amount
-*                  double hstTaxRate     : HST tax rate
-*                  double pstTaxRate     : Provincial tax rate
-*
-*  RETURNS       : double : total tax amount (includes HST and Provincial sales tax)
-*                           or a value of -1.00 on error
-*/
-
-
-
-/*
 *  FUNCTION      : constructor
 *  DESCRIPTION   : this method will assign the x and y to 0 as initial location.
 *  PARAMETERS    : void

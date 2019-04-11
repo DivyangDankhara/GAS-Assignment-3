@@ -13,7 +13,7 @@
 #include <time.h>
 
 const float PI = 3.1415927;			// pi value as the constant.
-const int shipArea = 50 ;
+const int shipArea = 50;
 /*
 *  FUNCTION      : constructor
 *  DESCRIPTION   : this method will get intilize all the data members of the class.
@@ -69,31 +69,41 @@ void Level1::Update(Player *p)
 {
 	if (CollisionDetation() && startGame)
 	{
-		s1->xPos = s2->xPos = 0.0f;
-		s1->yPos = s2->yPos = gfx->GetRenderTarget()->GetSize().height / 2;
-		enemy->xPos = gfx->GetRenderTarget()->GetSize().width - 102;
-		enemy->yPos = gfx->GetRenderTarget()->GetSize().height / 2;
-		startGame = false;
-		p->xPos = 0;
-		p->yPos = 0;
-		s1->rotate = 0;
-		s2->rotate = 0;
-		enemy->rotate = 0;
+		resetGame(p);
 	}
-
-
-
-
 
 	if (!startGame)
 	{
 		if (p->xPos != 0 && p->yPos != 0) startGame = true;
 	}
-	MoveShip(p->xPos, p->yPos, s1);
-	MoveShip(p->xPos, p->yPos, s2);
-	MoveShip(s1->xPos, s1->yPos, enemy , true); // here we pass true because this is the enamy ship
+	moveAllShips(p);
 }
 
+
+
+void Level1::moveAllShips(Player *p)
+{
+	MoveShip(p->xPos, p->yPos, s1);
+	MoveShip(p->xPos, p->yPos, s2);
+	MoveShip(s1->xPos, s1->yPos, enemy, true); // here we pass true because this is the enamy ship
+}
+
+
+
+
+void Level1::resetGame(Player *p)
+{
+	s1->xPos = s2->xPos = 0.0f;
+	s1->yPos = s2->yPos = gfx->GetRenderTarget()->GetSize().height / 2;
+	enemy->xPos = gfx->GetRenderTarget()->GetSize().width - 102;
+	enemy->yPos = gfx->GetRenderTarget()->GetSize().height / 2;
+	startGame = false;
+	p->xPos = 0;
+	p->yPos = 0;
+	s1->rotate = 0;
+	s2->rotate = 0;
+	enemy->rotate = 0;
+}
 
 
 
@@ -168,6 +178,17 @@ void Level1::Render()
 	p1->Draw(p1->xPos, p1->yPos, true);
 	p2->Draw(p2->xPos, p2->yPos, true);
 	p3->Draw(p3->xPos, p3->yPos, true);
+	
+	
+	
+	
+	
+	std::wstring name(L"Steve Nash");
+	const wchar_t* szName = name.c_str();
+
+	gfx->DrawScreenText(szName, 200, 200, 100, 100, D2D1::ColorF(1, 1, 1), 20);
+	
+	gfx->DrawRectangle(100,100,300,300);
 	
 }
 
@@ -252,7 +273,12 @@ void Level1::planetRandom()
 bool Level1::CollisionDetation()
 {
 	// checking the platente 1 has a collision or not
-	if (   (((p1->xPos - shipArea) < s1->xPos) && ((p1->xPos + shipArea) > s1->xPos))   && (((p1->yPos - shipArea) < s1->yPos) && ((p1->yPos + shipArea) > s1->yPos))         )
+	if (( ((p1->xPos - shipArea) < s1->xPos) && ((p1->xPos + shipArea) > s1->xPos))   && (((p1->yPos - shipArea) < s1->yPos) && ((p1->yPos + shipArea) > s1->yPos)) )
+	{
+		return true;
+	}
+
+	if (( ((p1->xPos + shipArea) > s1->xPos) && ((p1->xPos - shipArea) < s1->xPos))  && (((p1->yPos + shipArea) > s1->yPos) && ((p1->yPos - shipArea) < s1->yPos) ))
 	{
 		return true;
 	}
@@ -264,13 +290,20 @@ bool Level1::CollisionDetation()
 		return true;
 	}
 
+	if ((((p2->xPos + shipArea) > s1->xPos) && ((p2->xPos - shipArea) < s1->xPos)) && (((p2->yPos + shipArea) > s1->yPos) && ((p2->yPos - shipArea) < s1->yPos)))
+	{
+		return true;
+	}
 	
 	// checking the platente 3 has a collision or not
 	if ((((p3->xPos - shipArea) < s1->xPos) && ((p3->xPos + shipArea) > s1->xPos)) && (((p3->yPos - shipArea) < s1->yPos) && ((p1->yPos + shipArea) > s1->yPos)))
 	{
 		return true;
 	}
-
+	if ((((p3->xPos + shipArea) > s1->xPos) && ((p3->xPos - shipArea) < s1->xPos)) && (((p3->yPos + shipArea) > s1->yPos) && ((p3->yPos - shipArea) < s1->yPos)))
+	{
+		return true;
+	}
 
 	return false;
 }

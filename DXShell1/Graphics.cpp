@@ -1,4 +1,5 @@
 #include "Graphics.h"
+#include <Dwrite.h>
 
 /***********************************************************************************
 The intent of the Graphics class is to handle our DirectX calls, and to be largely responsible 
@@ -23,6 +24,60 @@ Graphics::~Graphics()
 	if (rendertarget) rendertarget->Release();
 	if (brush) brush->Release();
 }
+
+
+
+
+
+void Graphics::DrawScreenText(const WCHAR* string, float x, float y, float width, float height, D2D1::ColorF color, FLOAT SizeOfFont)
+{
+	CreateDeviceIndependentResources(SizeOfFont);
+	brush->SetColor(color);
+	rendertarget->DrawTextA(string, UINT32(wcslen(string)), m_pTextFormat, D2D1::RectF(x, y, x + width, y + height), brush);
+
+}
+
+
+
+HRESULT Graphics::CreateDeviceIndependentResources(FLOAT sizeOfFont)
+{
+	static const WCHAR msc_fontname[] = L"Verdana";
+	static const FLOAT msc_fontSize = 50;
+	HRESULT hr;
+
+	hr = DWriteCreateFactory(
+		DWRITE_FACTORY_TYPE_SHARED,
+		__uuidof(m_pDWriteFactory),
+		reinterpret_cast<IUnknown **>(&m_pDWriteFactory)
+	);
+
+	if (SUCCEEDED(hr))
+	{
+		hr = m_pDWriteFactory->CreateTextFormat(
+			msc_fontname,
+			NULL,
+			DWRITE_FONT_WEIGHT_NORMAL,
+			DWRITE_FONT_STYLE_NORMAL,
+			DWRITE_FONT_STRETCH_NORMAL,
+			sizeOfFont,
+			L"",
+			&m_pTextFormat
+		);
+	}
+	if (SUCCEEDED(hr))
+	{
+		m_pTextFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+		m_pTextFormat->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+		
+	}
+	return hr;
+}
+
+
+
+
+
+
 
 //Provide some comments for each of the methods below.
 //Be sure you get a sense of what is happening, and resolve any issues you have understanding these
@@ -76,6 +131,16 @@ void Graphics::DrawCircle(float x, float y, float radius, float r, float g, floa
 	rendertarget->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(x, y), radius, radius), brush, 3.0f);
 }
 
+
+
+
+void Graphics::DrawRectangle(float x, float y,float width,float height,float radius, float r, float g, float b)
+{
+	brush->SetColor(D2D1::ColorF(r, g, b));
+	rendertarget->DrawRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(
+		height, width, x,y
+	), radius, radius),brush);
+}
 
 
 /*

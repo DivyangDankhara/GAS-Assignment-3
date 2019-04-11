@@ -38,4 +38,6 @@ public:
 	void planetRandom();	
 	void Level1::MoveShip(int destiX, int destiY, SpriteSheet *ship, bool enemyship =false);
 	bool CollisionDetation();
+	void Level1::resetGame(Player *p);
+	void Level1::moveAllShips(Player *p);
 };

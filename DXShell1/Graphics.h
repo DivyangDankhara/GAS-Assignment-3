@@ -21,7 +21,10 @@ class Graphics
 	ID2D1Factory* factory; //The factory allows us to create many other types of D2D resources
 	ID2D1HwndRenderTarget* rendertarget; //this is typically an area in our GPU memory.. like a back buffer 
 	ID2D1SolidColorBrush* brush; //Note this COM interface! Remember to release it!
-	
+	IDWriteFactory *m_pDWriteFactory;
+	IDWriteTextFormat *m_pTextFormat;
+
+
 public:
 	Graphics();
 
@@ -48,5 +51,8 @@ public:
 	void DrawCircle(float c, float y, float radius, float r, float g, float b, float a);
 	void DrawGrid();
 	void DrawLine(float x, float y, float hight,float width, float r, float g, float b, float a);
+	HRESULT Graphics::CreateDeviceIndependentResources(FLOAT sizeOfFont);
+	void DrawScreenText(const WCHAR* string, float x, float y, float width, float height, D2D1::ColorF color = D2D1::ColorF(1,1,1), FLOAT SizeOfFont = 20);
+	void DrawRectangle(float x, float y, float width, float height, float radius = 10, float r = 1, float g = 1, float b = 1);
 	// Hrmmm... r, g, b, a? Where do we know these from?
 };
