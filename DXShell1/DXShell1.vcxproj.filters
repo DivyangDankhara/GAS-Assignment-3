@@ -93,5 +93,8 @@
     <Media Include="War3.wav">
       <Filter>Resource Files</Filter>
     </Media>
+    <Media Include="explo.wav">
+      <Filter>Resource Files</Filter>
+    </Media>
   </ItemGroup>
 </Project>

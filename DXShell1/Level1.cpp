@@ -121,8 +121,9 @@ void Level1::Update(Player *p)
 	{
 		resetGame(p);
 		planetRandom();
-
-		
+		PlaySound(TEXT("explo.wav"), NULL, SND_FILENAME | SND_ASYNC);
+		backgroundSound = false;
+		Sleep(1500);
 		if (energy > 0)
 		{
 			energy -= 300;

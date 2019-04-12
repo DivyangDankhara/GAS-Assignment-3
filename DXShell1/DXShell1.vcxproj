@@ -146,6 +146,7 @@
     <Image Include="ShipDetail.bmp" />
   </ItemGroup>
   <ItemGroup>
+    <Media Include="explo.wav" />
     <Media Include="game.wav" />
     <Media Include="War.wav" />
     <Media Include="War3.wav" />
