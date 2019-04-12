@@ -24,7 +24,9 @@ const int shipArea = 50;
 
 void Level1::Load() 
 {
+	gameOver = false;
 	backgroundSound = false;
+	srand(time(0));
 	energy = rand() % 300;
 	science = 0;
 	Speed = 2.0f;
@@ -78,6 +80,7 @@ void Level1::Update(Player *p)
 	if (GameModeExploration == true && p->gameModeExploration==false)
 	{
 		backgroundSound = false;
+		planetRandom();
 	}
 
 	GameModeExploration = p->gameModeExploration;
@@ -98,12 +101,45 @@ void Level1::Update(Player *p)
 		}
  	}
 
+	if (player->selectedOption != 0)
+	{
 
+		switch (player->selectedOption)
+		{
+		case 1:
+			energy += rand() % 300;
+			break;
+		case 2:
+			science += rand() % 100;
+			break;
+		}
+		player->selectedOption = 0;
+	}
+
+
+	if (CollisionDetationEnemy())
+	{
+		resetGame(p);
+		planetRandom();
+
+		
+		if (energy > 0)
+		{
+			energy -= 300;
+		}
+		else
+		{
+			gameOver = true;
+		}
+	}
 
 	if (CollisionDetation() && startGame)
 	{
 		player->gameModeExploration = GameModeExploration = true;
 		resetGame(p);
+		srand(time(0));
+
+
 	}
 
 	if (!startGame)
@@ -128,9 +164,6 @@ void Level1::moveAllShips(Player *p)
 	MoveShip(p->xPos, p->yPos, s2);
 	MoveShip(s1->xPos, s1->yPos, enemy, true); // here we pass true because this is the enamy ship
 }
-
-
-
 
 
 
@@ -186,8 +219,20 @@ void Level1::MoveShip(int destiX,int destiY, SpriteSheet *ship , bool enemyship)
 
 	
 
-		// here we are adding enamy ship fast moveing code when it two block away
+		
+		/* here we are adding enamy ship fast moveing code when it two block away
+		if (enemyship)
+		{
+			if (destiX - ship->xPos < Speed && destiX - ship->xPos > 0) { ship->xPos = destiX; }
+			else if (ship->xPos > destiX) { ship->xPos -= Speed; rotate = true; }
+			else if (ship->xPos < destiX) { ship->xPos += Speed; rotate = true; }
 
+			//
+			if (destiY - ship->yPos < Speed && destiY - ship->yPos > 0) { ship->yPos = destiY; }
+			else if (ship->yPos > destiY) { ship->yPos -= Speed; rotate = true; }
+			else if (ship->yPos < destiY) { ship->yPos += Speed; rotate = true; }
+		}
+		*/
 
 
 
@@ -195,19 +240,9 @@ void Level1::MoveShip(int destiX,int destiY, SpriteSheet *ship , bool enemyship)
 
 		// here we find the angle from ship to destination so we can rotate the image of ship towards destination point.
 		if (rotate)
-		{
-			if (enemyship)
-			{
-				// here we compare the old ships coodinates and new and determine rootation.
-				float angle = atan2(destiY - y, destiX - x);
+		{		float angle = atan2(destiY - y, destiX - x);
 				ship->rotate = (angle * 180 / PI);
-
-			}
-			else
-			{
-				float angle = atan2(destiY - y, destiX - x);
-				ship->rotate = (angle * 180 / PI);
-			}
+		
 		} // END rotate*/
 
 	} // end move ship
@@ -234,6 +269,8 @@ void Level1::Render()
 	}
 	else
 	{
+
+
 		
 		background->Draw(0, 0, false, false);
 		s1->Draw(s1->xPos, s1->yPos, true, false, s1->rotate);		// drawing the player shipbase
@@ -243,6 +280,12 @@ void Level1::Render()
 		p1->Draw(p1->xPos, p1->yPos, true);
 		p2->Draw(p2->xPos, p2->yPos, true);
 		p3->Draw(p3->xPos, p3->yPos, true);
+
+		std::wstring strEnergy = L"Energy: " + std::to_wstring(energy);
+		gfx->DrawScreenText(strEnergy.c_str(), 0, 30, 200, 20, D2D1::ColorF(1, 0, 0), 20);
+
+		std::wstring strScience = L"Science: " + std::to_wstring(science);
+		gfx->DrawScreenText(strScience.c_str(), 0, 70, 200, 20, D2D1::ColorF(0, 0, 1), 20);
 	}
 
 }
@@ -374,6 +417,32 @@ void Level1::planetRandom()
 
 
 
+bool Level1::CollisionDetationEnemy()
+{
+	if (((enemy->xPos - shipArea) < s1->xPos) && ((enemy->xPos + shipArea) > s1->xPos) && ((enemy->yPos - shipArea) < s1->yPos) && ((enemy->yPos + shipArea) > s1->yPos))
+	{
+		return true;
+	}
+
+	if (((enemy->xPos + shipArea) > s1->xPos) && ((enemy->xPos - shipArea) < s1->xPos) && ((enemy->yPos + shipArea) > s1->yPos) && ((enemy->yPos - shipArea) < s1->yPos))
+	{
+		return true;
+	}
+
+	if (((enemy->yPos + shipArea) > s1->yPos) && ((enemy->yPos - shipArea) < s1->yPos) && ((enemy->xPos + shipArea) > s1->xPos) && ((enemy->xPos - shipArea) < s1->xPos))
+	{
+		return true;
+	}
+
+	if (((enemy->yPos - shipArea) < s1->yPos) && ((enemy->yPos + shipArea) > s1->yPos) && ((enemy->xPos + shipArea) > s1->xPos) && ((enemy->xPos - shipArea) < s1->xPos))
+	{
+		return true;
+	}
+	return false;
+}
+
+
+
 
 /*
 *  FUNCTION      : CollisionDetation
@@ -383,35 +452,65 @@ void Level1::planetRandom()
 */
 bool Level1::CollisionDetation()
 {
-	// checking the platente 1 has a collision or not
-	if (( ((p1->xPos - shipArea) < s1->xPos) && ((p1->xPos + shipArea) > s1->xPos))   && (((p1->yPos - shipArea) < s1->yPos) && ((p1->yPos + shipArea) > s1->yPos)) )
+	if (((p1->xPos - shipArea) < s1->xPos) && ((p1->xPos + shipArea) > s1->xPos) && ((p1->yPos - shipArea) < s1->yPos) && ((p1->yPos + shipArea) > s1->yPos))
 	{
 		return true;
 	}
 
-	if (( ((p1->xPos + shipArea) > s1->xPos) && ((p1->xPos - shipArea) < s1->xPos))  && (((p1->yPos + shipArea) > s1->yPos) && ((p1->yPos - shipArea) < s1->yPos) ))
+	if (((p1->xPos + shipArea) > s1->xPos) && ((p1->xPos - shipArea) < s1->xPos) && ((p1->yPos + shipArea) > s1->yPos) && ((p1->yPos - shipArea) < s1->yPos))
+	{
+		return true;
+	}
+
+	if (((p1->yPos + shipArea) > s1->yPos) && ((p1->yPos - shipArea) < s1->yPos) && ((p1->xPos + shipArea) > s1->xPos) && ((p1->xPos - shipArea) < s1->xPos))
+	{
+		return true;
+	}
+
+	if (((p1->yPos - shipArea) < s1->yPos) && ((p1->yPos + shipArea) > s1->yPos) && ((p1->xPos + shipArea) > s1->xPos) && ((p1->xPos - shipArea) < s1->xPos))
 	{
 		return true;
 	}
 
 	
 	// checking the platente 2 has a collision or not
-	if ( (((p2->xPos - shipArea) < s1->xPos) && ((p2->xPos + shipArea) > s1->xPos)) && (((p2->yPos - shipArea) < s1->yPos) && ((p2->yPos + shipArea) > s1->yPos)))
+	if (((p2->xPos - shipArea) < s1->xPos) && ((p2->xPos + shipArea) > s1->xPos) && ((p2->yPos - shipArea) < s1->yPos) && ((p2->yPos + shipArea) > s1->yPos))
 	{
 		return true;
 	}
 
-	if ((((p2->xPos + shipArea) > s1->xPos) && ((p2->xPos - shipArea) < s1->xPos)) && (((p2->yPos + shipArea) > s1->yPos) && ((p2->yPos - shipArea) < s1->yPos)))
+	if (((p2->xPos + shipArea) > s1->xPos) && ((p2->xPos - shipArea) < s1->xPos) && ((p2->yPos + shipArea) > s1->yPos) && ((p2->yPos - shipArea) < s1->yPos))
+	{
+		return true;
+	}
+
+	if (((p2->yPos + shipArea) > s1->yPos) && ((p2->yPos - shipArea) < s1->yPos) && ((p2->xPos + shipArea) > s1->xPos) && ((p2->xPos - shipArea) < s1->xPos))
+	{
+		return true;
+	}
+
+	if (((p2->yPos - shipArea) < s1->yPos) && ((p2->yPos + shipArea) > s1->yPos) && ((p2->xPos + shipArea) > s1->xPos) && ((p2->xPos - shipArea) < s1->xPos))
 	{
 		return true;
 	}
 	
 	// checking the platente 3 has a collision or not
-	if ((((p3->xPos - shipArea) < s1->xPos) && ((p3->xPos + shipArea) > s1->xPos)) && (((p3->yPos - shipArea) < s1->yPos) && ((p1->yPos + shipArea) > s1->yPos)))
+	if (((p3->xPos - shipArea) < s1->xPos) && ((p3->xPos + shipArea) > s1->xPos) && ((p3->yPos - shipArea) < s1->yPos) && ((p3->yPos + shipArea) > s1->yPos))
 	{
 		return true;
 	}
-	if ((((p3->xPos + shipArea) > s1->xPos) && ((p3->xPos - shipArea) < s1->xPos)) && (((p3->yPos + shipArea) > s1->yPos) && ((p3->yPos - shipArea) < s1->yPos)))
+
+	if (((p3->xPos + shipArea) > s1->xPos) && ((p3->xPos - shipArea) < s1->xPos) && ((p3->yPos + shipArea) > s1->yPos) && ((p3->yPos - shipArea) < s1->yPos))
+	{
+		return true;
+	}
+
+	if (((p3->yPos + shipArea) > s1->yPos) && ((p3->yPos - shipArea) < s1->yPos) && ((p3->xPos + shipArea) > s1->xPos) && ((p3->xPos - shipArea) < s1->xPos))
+	{
+		return true;
+	}
+
+	if (((p3->yPos - shipArea) < s1->yPos) && ((p3->yPos + shipArea) > s1->yPos) && ((p3->xPos + shipArea) > s1->xPos) && ((p3->xPos - shipArea) < s1->xPos))
 	{
 		return true;
 	}

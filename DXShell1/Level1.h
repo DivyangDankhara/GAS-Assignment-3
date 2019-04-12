@@ -37,6 +37,7 @@ class Level1 : public GameLevel
 	std::list<screenSprite> planets;
 	bool GameModeExploration;
 	Player *player;
+	bool gameOver;
 
 public:
 	void Load() override;
@@ -49,4 +50,5 @@ public:
 	void Level1::resetGame(Player *p);
 	void Level1::moveAllShips(Player *p);
 	void Level1::ExplorationGameMode();
+	bool Level1::CollisionDetationEnemy();
 };
