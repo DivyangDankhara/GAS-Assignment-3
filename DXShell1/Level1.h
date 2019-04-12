@@ -17,9 +17,15 @@ struct screenSprite {
 	SpriteSheet* ss;
 };
 
+
+
+
 class Level1 : public GameLevel
 {
+	bool backgroundSound;
 	float Speed;
+	int energy;
+	int science;
 	SpriteSheet* background;
 	SpriteSheet* p1;	// planet 1
 	SpriteSheet* p2;	// planet 2
@@ -29,6 +35,8 @@ class Level1 : public GameLevel
 	SpriteSheet* enemy;
 	bool startGame;
 	std::list<screenSprite> planets;
+	bool GameModeExploration;
+	Player *player;
 
 public:
 	void Load() override;
@@ -40,4 +48,5 @@ public:
 	bool CollisionDetation();
 	void Level1::resetGame(Player *p);
 	void Level1::moveAllShips(Player *p);
+	void Level1::ExplorationGameMode();
 };

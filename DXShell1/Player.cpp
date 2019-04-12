@@ -19,6 +19,8 @@ Player::Player()
 {
 	xPos = 0;
 	yPos = 0;
+	gameModeExploration = false;
+	selectedOption = 0;
 }
 
 

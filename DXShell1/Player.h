@@ -13,6 +13,8 @@ class Player
 public:
 	int xPos; // to store the x value
 	int yPos;	// to store y value
+	int gameModeExploration;
+	int selectedOption;
 	Player();	// constructor of the class
 	Player(int x, int y);	// overloded constructor
 	~Player();	// destructor for this class.

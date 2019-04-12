@@ -86,7 +86,8 @@ int WINAPI wWinMain(
 	MSG message;
 	message.message = WM_NULL; //Do not have this set to WM_QUIT, which has a specific context
 	Player p;
-	PlaySound(TEXT("game.wav"), NULL, SND_FILENAME | SND_ASYNC);
+	//
+	bool gameExplorationSound = false;
 	while (message.message != WM_QUIT)
 	{
 
@@ -95,10 +96,57 @@ int WINAPI wWinMain(
 			DispatchMessage(&message);
 		else
 		{
-			if (message.message == WM_LBUTTONDOWN)
+			if (p.gameModeExploration)
 			{
-				p.xPos = GET_X_LPARAM(message.lParam); // p is the player class's object which we have creatd
-				p.yPos = GET_Y_LPARAM(message.lParam);
+				if (!gameExplorationSound)
+				{
+					PlaySound(NULL, 0, 0);
+					PlaySound(TEXT("game.wav"), NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
+					gameExplorationSound = true;
+				}
+			}
+
+			// here we check the exploration mode is on or not is it is one then we check for the userd keypress so user can select option from the exploration game mode window
+			if (p.gameModeExploration)
+			{
+				if (message.message == WM_KEYDOWN)
+				{
+
+
+					if (GetKeyState(0x31) & 0x8000)     // 0x31  = 1
+					{
+						// if user press 1 degit button
+						p.selectedOption = 1;
+						p.gameModeExploration = false;
+						gameExplorationSound = false;
+						PlaySound(NULL, 0, 0);
+						
+					}
+					else if (GetKeyState(0x32) & 0x8000) // 0x32  = 2
+					{
+						// if user press 2 degit button
+						p.selectedOption = 2;
+						p.gameModeExploration = false;
+						gameExplorationSound = false;
+						PlaySound(NULL, 0, 0);
+						
+					}
+					else if (GetKeyState(0x33) & 0x8000)   // 0x33  = 3
+					{
+						// if user press 3 degit button
+						PostQuitMessage(0);										// exit the the program
+					}
+
+				}
+
+			}
+			else
+			{
+				if (message.message == WM_LBUTTONDOWN)
+				{
+					p.xPos = GET_X_LPARAM(message.lParam); // p is the player class's object which we have creatd
+					p.yPos = GET_Y_LPARAM(message.lParam);
+				}
 			}
 
 			//Update Routine... we've moved the code for handling updates to GameController

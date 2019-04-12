@@ -11,6 +11,7 @@
 #include "Level1.h"
 #include "Player.h"
 #include <time.h>
+#include <string>
 
 const float PI = 3.1415927;			// pi value as the constant.
 const int shipArea = 50;
@@ -20,9 +21,14 @@ const int shipArea = 50;
 *  PARAMETERS    : none
 *  RETURNS       : none
 */
+
 void Level1::Load() 
 {
+	backgroundSound = false;
+	energy = rand() % 300;
+	science = 0;
 	Speed = 2.0f;
+	GameModeExploration = false;
 	background = new SpriteSheet(L"SectorBackground.bmp", gfx, 0, 0); //This is where we can specify our file system object!
 	p1 = new SpriteSheet(L"Planet1.bmp", gfx);
 	p2 = new SpriteSheet(L"Planet2.bmp", gfx);
@@ -67,8 +73,36 @@ void Level1::Unload()
 */
 void Level1::Update(Player *p)
 {
+	player = p;
+	
+	if (GameModeExploration == true && p->gameModeExploration==false)
+	{
+		backgroundSound = false;
+	}
+
+	GameModeExploration = p->gameModeExploration;
+	
+	if (!backgroundSound)
+	{
+		PlaySound(NULL, 0, 0);
+		backgroundSound = true;
+		int soundtrack = (rand() % 2) + 1;
+		
+		switch(soundtrack){
+		case 1:
+			PlaySound(TEXT("War.wav"), NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
+			break;
+		case 2:
+			PlaySound(TEXT("War3.wav"), NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
+			break;
+		}
+ 	}
+
+
+
 	if (CollisionDetation() && startGame)
 	{
+		player->gameModeExploration = GameModeExploration = true;
 		resetGame(p);
 	}
 
@@ -81,6 +115,13 @@ void Level1::Update(Player *p)
 
 
 
+
+/*
+*  FUNCTION      : resetGame
+*  DESCRIPTION   : this method is used to move the anime ship
+*  PARAMETERS    : Player *p : player object referance to access default parameter
+*  RETURNS		 : none
+*/
 void Level1::moveAllShips(Player *p)
 {
 	MoveShip(p->xPos, p->yPos, s1);
@@ -91,6 +132,16 @@ void Level1::moveAllShips(Player *p)
 
 
 
+
+
+
+
+/*
+*  FUNCTION      : resetGame
+*  DESCRIPTION   : this methode will use to reset the game.
+*  PARAMETERS    : Player *p : player object referance to access default parameter
+*  RETURNS		 : none
+*/
 void Level1::resetGame(Player *p)
 {
 	s1->xPos = s2->xPos = 0.0f;
@@ -133,6 +184,14 @@ void Level1::MoveShip(int destiX,int destiY, SpriteSheet *ship , bool enemyship)
 		else if (ship->yPos > destiY) { ship->yPos -= Speed; rotate = true;		}
 		else if (ship->yPos < destiY) { ship->yPos += Speed; rotate = true;		}
 
+	
+
+		// here we are adding enamy ship fast moveing code when it two block away
+
+
+
+
+
 
 		// here we find the angle from ship to destination so we can rotate the image of ship towards destination point.
 		if (rotate)
@@ -166,30 +225,74 @@ void Level1::MoveShip(int destiX,int destiY, SpriteSheet *ship , bool enemyship)
 */
 void Level1::Render()
 {
-	ID2D1RenderTarget *rt = gfx->GetRenderTarget();
-	D2D1_SIZE_F windowSize = rt->GetSize();
-	
-	gfx->ClearScreen(0.0f, 0.0f, 0.5f);
-	background->Draw(0, 0, false, false);
-	s1->Draw(s1->xPos, s1->yPos, true, false, s1->rotate);		// drawing the player shipbase
-	s2->Draw(s2->xPos, s2->yPos, true , false , s2->rotate);		// drawing player ship details
-	enemy->Draw(enemy->xPos, enemy->yPos, true, true , enemy->rotate);		// drawing enamy ship
-	
-	p1->Draw(p1->xPos, p1->yPos, true);
-	p2->Draw(p2->xPos, p2->yPos, true);
-	p3->Draw(p3->xPos, p3->yPos, true);
-	
-	
-	
-	
-	
-	std::wstring name(L"Steve Nash");
-	const wchar_t* szName = name.c_str();
+	if (GameModeExploration)
+	{
+		gfx->ClearScreen(0.0f, 0.0f, 0.0f);
+		ExplorationGameMode();
+		
 
-	gfx->DrawScreenText(szName, 200, 200, 100, 100, D2D1::ColorF(1, 1, 1), 20);
+	}
+	else
+	{
+		
+		background->Draw(0, 0, false, false);
+		s1->Draw(s1->xPos, s1->yPos, true, false, s1->rotate);		// drawing the player shipbase
+		s2->Draw(s2->xPos, s2->yPos, true, false, s2->rotate);		// drawing player ship details
+		enemy->Draw(enemy->xPos, enemy->yPos, true, true, enemy->rotate);		// drawing enamy ship
+
+		p1->Draw(p1->xPos, p1->yPos, true);
+		p2->Draw(p2->xPos, p2->yPos, true);
+		p3->Draw(p3->xPos, p3->yPos, true);
+	}
+
+}
+
+
+
+/*
+*  FUNCTION      : ExplorationGameMode
+*  DESCRIPTION   : this method is use to print exploration mode game window to show option to user
+*  PARAMETERS    : none
+* RETURNS       : none
+*/
+void Level1::ExplorationGameMode()
+{
+	gfx->DrawRectangle(150, 150, 650, 450);		// drawing 1st ractangle
+	gfx->DrawRectangle(150, 150, 650, 200);		// drawing 2st ractangle
 	
-	gfx->DrawRectangle(100,100,300,300);
+	gfx->DrawRectangle(170, 170, 200, 160);		// drawing 3st ractangle
+	p2->Draw(210, 200, true);
+
+		
+
+	std::wstring strValue(L"PLANETARY SCAN");
+	gfx->DrawScreenText(strValue.c_str(), 450, 100, 200, 200, D2D1::ColorF(1, 1, 1), 20);
 	
+	std::wstring strEnergy = L"Energy: " + std::to_wstring(energy);
+	gfx->DrawScreenText(strEnergy.c_str(), 450, 140, 200, 200, D2D1::ColorF(1, 1, 1), 20);
+
+	std::wstring strScience = L"Science: " + std::to_wstring(science);
+	gfx->DrawScreenText(strScience.c_str(), 450, 170, 200, 200, D2D1::ColorF(1, 1, 1), 20);
+
+	std::wstring strOrders = L"Orders, Captain?";
+	gfx->DrawRectangle(400, 170, 300, 160);
+	gfx->DrawScreenText(strOrders.c_str(), 250, 400, 400, 30, D2D1::ColorF(1, 1, 1), 20);
+	
+	// 1st option
+	std::wstring strFirstChoice = L"1. Replenish Energy";
+	gfx->DrawRectangle(250, 450, 430, 30);
+	gfx->DrawScreenText(strFirstChoice.c_str(), 250, 450, 400, 30, D2D1::ColorF(1, 0, 0), 20);
+
+	//2ns option
+	std::wstring strSecondChoice = L"2. Gather Science" ;
+	gfx->DrawRectangle(250, 500, 430, 30);
+	gfx->DrawScreenText(strSecondChoice.c_str(), 250, 500, 400, 30, D2D1::ColorF(0, 1, 0), 20);
+
+	//3rd option
+	std::wstring strThirdChoice = L"3. Leave Orbit ";
+	gfx->DrawRectangle(250, 550, 430, 30);
+	gfx->DrawScreenText(strThirdChoice.c_str(), 250, 550, 400, 30, D2D1::ColorF(0, 0, 1), 20);
+
 }
 
 
@@ -270,6 +373,14 @@ void Level1::planetRandom()
 }
 
 
+
+
+/*
+*  FUNCTION      : CollisionDetation
+*  DESCRIPTION   : this method is used to detact the collision between player ship and planets
+*  PARAMETERS    : none
+* RETURNS       : none
+*/
 bool Level1::CollisionDetation()
 {
 	// checking the platente 1 has a collision or not

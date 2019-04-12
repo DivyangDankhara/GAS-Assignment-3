@@ -87,5 +87,11 @@
     <Media Include="game.wav">
       <Filter>Resource Files</Filter>
     </Media>
+    <Media Include="War.wav">
+      <Filter>Resource Files</Filter>
+    </Media>
+    <Media Include="War3.wav">
+      <Filter>Resource Files</Filter>
+    </Media>
   </ItemGroup>
 </Project>

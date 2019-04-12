@@ -147,6 +147,8 @@
   </ItemGroup>
   <ItemGroup>
     <Media Include="game.wav" />
+    <Media Include="War.wav" />
+    <Media Include="War3.wav" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

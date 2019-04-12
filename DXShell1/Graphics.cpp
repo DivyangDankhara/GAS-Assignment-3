@@ -28,7 +28,18 @@ Graphics::~Graphics()
 
 
 
-
+/*
+*  FUNCTION      : DrawScreenText
+*  DESCRIPTION   : this function will help us to draw text on the window
+*  PARAMETERS    :	const WCHAR* string:	string which will be print on the screen	
+					float x: x position
+					float y: y position
+					float width:	width of string
+					float height:	height of string
+					D2D1::ColorF color:	color of string
+					FLOAT SizeOfFont:	font size of string
+*  RETURNS       : none
+*/
 void Graphics::DrawScreenText(const WCHAR* string, float x, float y, float width, float height, D2D1::ColorF color, FLOAT SizeOfFont)
 {
 	CreateDeviceIndependentResources(SizeOfFont);
@@ -38,7 +49,12 @@ void Graphics::DrawScreenText(const WCHAR* string, float x, float y, float width
 }
 
 
-
+/*
+*  FUNCTION      : CreateDeviceIndependentResources
+*  DESCRIPTION   : this function will help us to draw text on the window
+*  PARAMETERS    :	LOAT SizeOfFont: font size
+*  RETURNS       : none
+*/
 HRESULT Graphics::CreateDeviceIndependentResources(FLOAT sizeOfFont)
 {
 	static const WCHAR msc_fontname[] = L"Verdana";
@@ -102,7 +118,7 @@ bool Graphics::Init(HWND windowHandle)
 }
 
 /*
-*  FUNCTION      : DrawLine
+*  FUNCTION      : ClearScreen
 *  DESCRIPTION   : this methode will delete the color which has given in parameter
 *  PARAMETERS    :	float r: colour amonth of red
 					float g: colour amonth of green
@@ -133,12 +149,25 @@ void Graphics::DrawCircle(float x, float y, float radius, float r, float g, floa
 
 
 
-
+/*
+*  FUNCTION      : DrawRectangle
+*  DESCRIPTION   : this methode will draw Rectangle on the game screen.
+*  PARAMETERS    :	float x:	x position
+*					float y:	y position
+					float hight:  height of shap
+					float width:  wifth of shap
+					float radius : radius of shap
+					float r: colour amonth of red
+					float g: colour amonth of green
+					float b: colour amonth of blue
+					
+*  RETURNS       : none
+*/
 void Graphics::DrawRectangle(float x, float y,float width,float height,float radius, float r, float g, float b)
 {
 	brush->SetColor(D2D1::ColorF(r, g, b));
 	rendertarget->DrawRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(
-		height, width, x,y
+		x, y, x + width, y + height
 	), radius, radius),brush);
 }
 
