@@ -40,7 +40,7 @@ class Level1 : public GameLevel
 	bool gameOver;
 
 public:
-	void Load() override;
+	void Load() override ;
 	void Unload() override;
 	void Update(Player *p) override; 
 	void Render() override;
